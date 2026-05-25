@@ -1,10 +1,10 @@
 # Test
 
-1. Integrate the `verifyIsSameUser` middleware into the getUser API endpoint to ensure proper user verification.
+1. ✅ Integrate the `verifyIsSameUser` middleware into the getUser API endpoint to ensure proper user verification.
 
-2. Implement field validation for the `createClient` and `createEmployee` API endpoints to ensure incoming data meets required criteria.
+2. ✅ Implement field validation for the `createClient` and `createEmployee` API endpoints to ensure incoming data meets required criteria.
 
-3. Develop an `updateUser` API endpoint to allow updating user information with appropriate validation.
+3. ✅ Develop an `updateUser` API endpoint to allow updating user information with appropriate validation.
 
 
 ## Required:

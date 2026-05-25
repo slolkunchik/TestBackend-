@@ -59,3 +59,19 @@ export const verifySuperAdmin = (req, res, next) => {
         next(createError(500, err.message));
     }
 };
+
+export const verifyIsSameUser = (req, res, next) => {
+    try {
+        verifyToken(req, res, () => {
+            const isSameUser = req.user._id.toString() === req.params.userId;
+            const isPrivileged = ['manager', 'super_admin'].includes(req.user.role);
+            if (isSameUser || isPrivileged) {
+                next();
+            } else {
+                next(createError(403, 'Access denied'));
+            }
+        });
+    } catch (err) {
+        next(createError(500, err.message));
+    }
+};

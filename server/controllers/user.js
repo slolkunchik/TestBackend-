@@ -2,6 +2,7 @@ import User from '../models/user.js'
 import Lead from '../models/lead.js'
 import { createError } from '../utils/error.js'
 import bcrypt from 'bcryptjs'
+import validator from 'validator'
 
 
 export const getUsers = async (req, res, next) => {
@@ -108,6 +109,12 @@ export const getEmployees = async (req, res, next) => {
 export const createClient = async (req, res, next) => {
     try {
 
+        const { firstName, lastName, username, phone, city, email } = req.body
+        if (!firstName || !lastName || !username || !phone || !city)
+            return next(createError(400, 'Make sure to provide all the fields'))
+        if (email && !validator.isEmail(email))
+            return next(createError(400, 'Invalid Email Address'))
+
         const findedUser = await User.findOne({ email: req.body.email })
         if (Boolean(findedUser)) return next(createError(400, 'Email already exist'))
 
@@ -121,10 +128,15 @@ export const createClient = async (req, res, next) => {
 export const createEmployee = async (req, res, next) => {
     try {
 
+        const { firstName, lastName, username, phone, city, password, email } = req.body
+        if (!firstName || !lastName || !username || !phone || !city || !password)
+            return next(createError(400, 'Make sure to provide all the fields'))
+        if (email && !validator.isEmail(email))
+            return next(createError(400, 'Invalid Email Address'))
+
         const findedUser = await User.findOne({ username: req.body.username })
         if (Boolean(findedUser)) return next(createError(400, 'Username already exist'))
 
-        const { password } = req.body
         const hashedPassword = await bcrypt.hash(password, 12)
 
         const result = await User.create({ ...req.body, password: hashedPassword, role: 'employee' })
@@ -146,6 +158,28 @@ export const updateRole = async (req, res, next) => {
 
         const updatedUser = await User.findByIdAndUpdate(userId, { role }, { new: true })
         res.status(200).json({ reuslt: updatedUser, message: 'Role updated successfully', success: true })
+
+    } catch (err) {
+        next(createError(500, err.message))
+    }
+}
+
+export const updateUser = async (req, res, next) => {
+    try {
+
+        const { userId } = req.params
+        const { firstName, lastName, phone, city, CNIC, email } = req.body
+
+        if (!firstName && !lastName && !phone && !city && !CNIC && !email)
+            return next(createError(400, 'Provide at least one field to update'))
+        if (email && !validator.isEmail(email))
+            return next(createError(400, 'Invalid Email Address'))
+
+        const findedUser = await User.findById(userId)
+        if (!findedUser) return next(createError(404, 'User not exist'))
+
+        const updatedUser = await User.findByIdAndUpdate(userId, { firstName, lastName, phone, city, CNIC, email }, { new: true })
+        res.status(200).json({ result: updatedUser, message: 'User updated successfully', success: true })
 
     } catch (err) {
         next(createError(500, err.message))
